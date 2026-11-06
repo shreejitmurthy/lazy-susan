@@ -1,0 +1,6 @@
+[submodule "vendor/sokol"]
+	path = vendor/sokol
+	url = https://github.com/floooh/sokol.git
+[submodule "vendor/fontstash"]
+	path = vendor/fontstash
+	url = https://github.com/memononen/fontstash.git
