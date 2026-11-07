@@ -9,7 +9,7 @@ CFLAGS := -std=c11 -Wall -Wextra -O2
 OBJCFLAGS := -Wall -Wextra -O2
 
 # Include directories
-INCLUDES := -Ivendor -Ivendor/fontstash/src
+INCLUDES := -Ivendor -Ivendor/fontstash/src -Ivendor/cglm/include
 
 # Sources
 C_SOURCES := src/main.c
