@@ -4,6 +4,6 @@
 [submodule "vendor/fontstash"]
 	path = vendor/fontstash
 	url = https://github.com/memononen/fontstash.git
-[submodule "vendor/cglm"]
-	path = vendor/cglm
-	url = https://github.com/recp/cglm.git
+[submodule "vendor/glm"]
+	path = vendor/glm
+	url = https://github.com/g-truc/glm
