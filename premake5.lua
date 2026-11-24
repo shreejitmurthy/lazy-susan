@@ -9,15 +9,19 @@ project "lazysusan"
     location "build"
     targetdir "build"
     objdir "build/obj"      
-    files { "src/main.cc" }
+    files { "src/main.cc", "src/renderer/text.cc" }
+    
     includedirs {
         "vendor",
         "vendor/fontstash/src",
         "vendor/glm"
     }
-    buildoptions { "-Wall", "-Wextra", "-O2" }      
+    
+    buildoptions { "-Wall", "-Wextra", "-O2", "-Wno-c99-designator" }
+    
     filter "files:**.cc"
-        cppdialect "C++17"        
+        cppdialect "C++17"
+            
     filter "system:macosx"
         files { "src/sokol.mm" }
         links {
@@ -25,9 +29,11 @@ project "lazysusan"
             "QuartzCore.framework",
             "Metal.framework",
             "MetalKit.framework",
-        }       
+        }
+
     filter "system:not macosx"
-        files { "src/sokol.cc" }        
+        files { "src/sokol.cc" }
+       
     filter "system:windows"
         links { "d3d11", "dxgi" }       
         filter {}
