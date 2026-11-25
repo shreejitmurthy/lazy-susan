@@ -1,3 +1,5 @@
+---@diagnostic disable: undefined-global
+
 workspace "LazySusan"
     configurations { "Release" }
     location "build"
