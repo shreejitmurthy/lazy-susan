@@ -1,4 +1,5 @@
 **.DS_Store
 build/
 .clangd
-res/
+res/*
+!res/ASSET_CREDS.md
