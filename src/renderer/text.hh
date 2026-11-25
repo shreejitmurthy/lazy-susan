@@ -18,17 +18,26 @@
 #define GET_MACRO(_1, _2, _3, _4, NAME, ...) NAME
 #define tcol(...) GET_MACRO(__VA_ARGS__, TC1, TC2)(__VA_ARGS__)
 
+typedef enum Fonts {
+    FONT_SILVER,
+    FONT_BOLDPIXELS,
+} Fonts;
+
+#define FONT_COUNT 2
+
 static struct {
     FONScontext* fons;
     int font;
+    int fonts[FONT_COUNT];
     float dpi_scale;
-} TextRenderer = { .font = FONS_INVALID };
+} TextRenderer;
 
 typedef struct TextDraw {
     glm::vec2 pos;
     float size;
     uint32_t color;
     const char* text;
+    int font;
 } TextDraw;
 
 void init_text();

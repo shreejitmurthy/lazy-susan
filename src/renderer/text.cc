@@ -6,12 +6,21 @@
 
 #include "sokol/sokol_app.h"
 
-static constexpr const char* FONT_PATH = "res/fonts/Silver.ttf";
+static int load_and_check_font(const char* name, const char* path) {
+    int font = fonsAddFont(TextRenderer.fons, name, path);
+
+    if (font == FONS_INVALID) {
+        fprintf(stderr, "Failed to load font: %s (%s)\n", name, path);
+    }
+
+    return font;
+}
 
 void init_text() {
     sfons_desc_t fons_desc{};
     fons_desc.width  = 1024;
     fons_desc.height = 1024;
+
     TextRenderer.fons = sfons_create(&fons_desc);
 
     if (!TextRenderer.fons) {
@@ -19,13 +28,26 @@ void init_text() {
         sapp_request_quit();
         return;
     }
-    
-    // Synchronous loading. Fontstash owns the file data and frees it on destroy.
-    TextRenderer.font = fonsAddFont(TextRenderer.fons, "default", FONT_PATH);
-    if (TextRenderer.font == FONS_INVALID) {
-        fprintf(stderr, "Failed to load font: %s\n", FONT_PATH);
-        sapp_request_quit();
-        return;
+
+    // I hate this but it's annoyingly useful.
+    const struct {
+        int id;
+        const char* name;
+        const char* path;
+    } fonts[] = {
+        { FONT_SILVER,     "silver",     "res/fonts/Silver.ttf"     },
+        { FONT_BOLDPIXELS, "boldpixels", "res/fonts/BoldPixels.ttf" }
+    };
+
+    for (const auto& font : fonts) {
+        int handle = load_and_check_font(font.name, font.path);
+
+        if (handle == FONS_INVALID) {
+            sapp_request_quit();
+            return;
+        }
+
+        TextRenderer.fonts[font.id] = handle;
     }
 }
 
@@ -57,7 +79,7 @@ void draw_text(TextDraw desc) {
 
     const float dpi   = TextRenderer.dpi_scale;
     FONScontext* fons = TextRenderer.fons;
-    fonsSetFont(fons, TextRenderer.font);
+    fonsSetFont(fons, TextRenderer.fonts[desc.font]);
     fonsSetSize(fons, size * dpi);
     fonsSetAlign(fons, FONS_ALIGN_LEFT | FONS_ALIGN_TOP);
     fonsSetColor(fons, color);
