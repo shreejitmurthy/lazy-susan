@@ -1,4 +1,5 @@
 #include "renderer/renderer.hh"
+#include "renderer/text.hh"
 
 static void init(void) {
     init_renderer((sg_pass_action){
@@ -20,7 +21,16 @@ static void frame(void) {
         {10, 10}, 
         32.0f,
         tcol(255, 255, 255),
-        "Hello, World!"
+        "Hello, World!",
+        FONT_SILVER
+    });
+
+    draw_text((TextDraw){
+        {450, 80}, 
+        32.0f,
+        tcol(255, 255, 255),
+        "this si epic cod",
+        FONT_BOLDPIXELS
     });
 
     flush_text();
