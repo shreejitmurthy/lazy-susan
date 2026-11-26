@@ -17,3 +17,6 @@ if [ -f "$HASH_FILE" ]; then
 fi
 
 echo "$CURRENT_HASH" > "$HASH_FILE"
+
+./build/sokol-shdc -i res/shaders/triangle.glsl -o src/shaders/triangle.glsl.h -l glsl410:hlsl5:metal_macos
+# ./sokol-shdc -i ../shd/attributes.glsl -o ../include/SGL/genshaders/attributes.glsl.h -l glsl410:hlsl5:metal_macos --module attributes
