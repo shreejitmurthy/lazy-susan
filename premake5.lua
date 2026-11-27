@@ -11,7 +11,7 @@ project "lazysusan"
     location "build"
     targetdir "build"
     objdir "build/obj"      
-    files { "src/main.cc", "src/gfx/renderer.cc", "src/gfx/text.cc", "src/app/input.cc", "src/game.cc" }
+    files { "src/main.cc", "src/gfx/renderer.cc", "src/gfx/text.cc", "src/app/input.cc", "src/game/game.cc" }
     
     includedirs {
         "vendor",
