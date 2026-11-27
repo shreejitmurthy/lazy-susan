@@ -2,7 +2,7 @@
 // Created by Shreejit Murthy on 24/11/2026
 //
 
-#include "text.hh"
+#include "gfx/text.hh"
 
 #include "sokol/sokol_app.h"
 
