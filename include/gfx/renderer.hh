@@ -1,0 +1,20 @@
+//
+// Created by Shreejit Murthy on 24/11/2026
+//
+
+#pragma once
+
+#include "text.hh"
+
+#include "sokol/sokol_app.h"
+#include "sokol/sokol_log.h"
+#include "sokol/sokol_glue.h"
+
+typedef struct Renderer {
+    sg_pass_action pass_action;
+} Renderer;
+
+extern Renderer renderer;
+
+void init_renderer(sg_pass_action pa);
+void cleanup_renderer();
