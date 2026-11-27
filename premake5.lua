@@ -11,12 +11,13 @@ project "lazysusan"
     location "build"
     targetdir "build"
     objdir "build/obj"      
-    files { "src/main.cc", "src/gfx/text.cc", "src/app/input.cc" }
+    files { "src/main.cc", "src/gfx/renderer.cc", "src/gfx/text.cc", "src/app/input.cc", "src/game.cc" }
     
     includedirs {
         "vendor",
         "vendor/fontstash/src",
-        "vendor/glm"
+        "vendor/glm",
+        "include"
     }
     
     buildoptions { "-Wall", "-Wextra", "-O2", "-Wno-c99-designator" }
