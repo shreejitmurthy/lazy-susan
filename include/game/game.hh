@@ -13,13 +13,20 @@
 
 #include "shaders/triangle.glsl.h"
 
-static sg_pipeline pip;
-static sg_bindings bind;
-static triangle_params_t params;
+struct {
+    sg_pipeline pip;
+    sg_bindings bind;
+    triangle_params_t params;
+} state;
+
+void keys(int k);
 
 void game_init();
+
 void _game_update();
 void _game_draw();
 void game_frame();
-void game_input();
+
+void game_event(const sapp_event* e);
+
 void game_cleanup();

@@ -4,6 +4,15 @@
 
 #include "game/game.hh"
 
+void keys(int k) {
+    switch (k) {
+        case SAPP_KEYCODE_ESCAPE:
+            sapp_request_quit();
+        // default:
+            // TODO
+            // push_key_to_buffer(k);
+    }
+}
 
 void game_init() {
     init_renderer((sg_pass_action){
@@ -22,7 +31,7 @@ void game_init() {
     sg_buffer_desc buf_desc{};
     buf_desc.data = SG_RANGE(vertices);
     buf_desc.label = "vertex-buffer";
-    bind.vertex_buffers[0] = sg_make_buffer(&buf_desc);
+    state.bind.vertex_buffers[0] = sg_make_buffer(&buf_desc);
 
     sg_shader shd = sg_make_shader(triangle_main_shader_desc(sg_query_backend()));
 
@@ -32,9 +41,9 @@ void game_init() {
     pip_desc.layout.attrs[ATTR_triangle_main_color0].format = SG_VERTEXFORMAT_FLOAT4;
     pip_desc.label = "triangle-pipeline";
 
-    pip = sg_make_pipeline(&pip_desc);
+    state.pip = sg_make_pipeline(&pip_desc);
 
-    params.mvp = glm::mat4(1.f);
+    state.params.mvp = glm::mat4(1.f);
 
     init_text();
 }
@@ -73,7 +82,7 @@ void _game_update() {
         100.0f
     );
     
-    params.mvp = projection * view * model;
+    state.params.mvp = projection * view * model;
 }
 
 void _game_draw() {
@@ -91,9 +100,9 @@ void _game_draw() {
 
     sg_begin_pass((sg_pass){ .action = renderer.pass_action, .swapchain = sglue_swapchain() });
 
-    sg_apply_pipeline(pip);
-    sg_apply_bindings(&bind);
-    sg_apply_uniforms(UB_triangle_params, SG_RANGE(params));
+    sg_apply_pipeline(state.pip);
+    sg_apply_bindings(&state.bind);
+    sg_apply_uniforms(UB_triangle_params, SG_RANGE(state.params));
     sg_draw(0, 3, 1);
 
     sgl_draw();
@@ -110,4 +119,8 @@ void game_frame() {
 void game_cleanup() {
     cleanup_text();
     cleanup_renderer();
+}
+
+void game_event(const sapp_event *e) {
+    poll_keyboard(e, &keys);
 }
