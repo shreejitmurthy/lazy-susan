@@ -21,6 +21,11 @@ project "lazysusan"
         "src/app/log.cc",
         
         "src/game/game.cc",
+
+        "vendor/imgui/imgui.cpp",
+        "vendor/imgui/imgui_draw.cpp",
+        "vendor/imgui/imgui_tables.cpp",
+        "vendor/imgui/imgui_widgets.cpp"
     }
     
     includedirs {
