@@ -3,3 +3,4 @@ build/
 .clangd
 res/*
 !res/ASSET_CREDS.md
+.testapi
