@@ -30,4 +30,7 @@
     #endif
     #define SOKOL_FONTSTASH_IMPL
     #include "sokol/util/sokol_fontstash.h"
+    #include "imgui/imgui.h"
+    #define SOKOL_IMGUI_IMPL
+    #include "sokol/util/sokol_imgui.h"
 #endif
