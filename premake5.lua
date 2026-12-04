@@ -11,16 +11,27 @@ project "lazysusan"
     location "build"
     targetdir "build"
     objdir "build/obj"      
-    files { "src/main.cc", "src/gfx/renderer.cc", "src/gfx/text.cc", "src/app/input.cc", "src/game/game.cc" }
+    files { 
+        "src/main.cc", 
+        
+        "src/gfx/renderer.cc", 
+        "src/gfx/text.cc", 
+        
+        "src/app/input.cc", 
+        "src/app/log.cc",
+        
+        "src/game/game.cc",
+    }
     
     includedirs {
         "vendor",
         "vendor/fontstash/src",
         "vendor/glm",
-        "include"
+        "include",
+        "vendor/spdlog/include"
     }
     
-    buildoptions { "-Wall", "-Wextra", "-O2", "-Wno-c99-designator" }
+    buildoptions { "-Wall", "-Wextra", "-O2", "-Wno-c99-designator", "-DLOG_USE_COLOR" }
     
     filter "files:**.cc"
         cppdialect "C++17"
