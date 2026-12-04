@@ -11,6 +11,9 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include "shaders/cube.glsl.h"
 
+#include "imgui/imgui.h"
+#include "sokol/util/sokol_imgui.h"
+
 constexpr float vertices[] = {
     -1.0, -1.0, -1.0,   1.0, 0.0, 0.0, 1.0,
      1.0, -1.0, -1.0,   1.0, 0.0, 0.0, 1.0,
@@ -150,15 +153,34 @@ void game_init() {
     else init_cube();
 
     init_text();
+
+    simgui_desc_t simgui_desc = { };
+    simgui_desc.logger.func = lazy_logger;
+    simgui_setup(&simgui_desc);
 }
 
 void _game_update() {
     if (!cube.pip.id) return;
 
-    const float dt = static_cast<float>(sapp_frame_duration());
+    const double dt = sapp_frame_duration();
     cube.rotation_x = std::fmod(cube.rotation_x + 60.0f * dt, 360.0f);
     cube.rotation_y = std::fmod(cube.rotation_y + 120.0f * dt, 360.0f);
     cube.params = compute_vsparams(sapp_widthf() / sapp_heightf());
+
+    const int width = sapp_width();
+    const int height = sapp_height();
+    simgui_new_frame({ width, height, dt, sapp_dpi_scale() });
+
+    float f;
+    ImGui::Text("Hello, world!");
+    ImGui::SliderFloat("float", &f, 0.0f, 1.0f);
+    ImGui::ColorEdit3("clear color", &renderer.pass_action.colors[0].clear_value.r);
+
+    ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
+    ImGui::Text("w: %d, h: %d, dpi_scale: %.1f", sapp_width(), sapp_height(), sapp_dpi_scale());
+
+    ImGui::Text("sapp_frame_duration: %.6f", sapp_frame_duration());
+    ImGui::Text("sapp_frame_duration_unfiltered: %.6f", sapp_frame_duration_unfiltered());
 }
 
 void _game_draw() {
@@ -187,6 +209,11 @@ void _game_draw() {
         flush_text();
     }
 
+    // the sokol_gfx draw pass, NOTE: simgui_flush() should be called after the
+    // last Dear ImGui call, as late in the frame as possible, but before the
+    // sokol-gfx render pass which contains simgui_draw()
+    simgui_flush();
+
     sg_pass pass{};
     pass.action = renderer.pass_action;
     pass.swapchain = sglue_swapchain();
@@ -200,6 +227,8 @@ void _game_draw() {
     }
 
     if (text_ready) sgl_draw();
+
+    simgui_draw();
 
     sg_end_pass();
     sg_commit();
@@ -227,4 +256,6 @@ void game_cleanup() {
 
 void game_event(const sapp_event* e) {
     poll_keyboard(e, &on_key);
+
+    simgui_handle_event(e);
 }
