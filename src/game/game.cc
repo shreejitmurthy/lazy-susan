@@ -192,15 +192,29 @@ void _game_update() {
     }
 
     // ImGui::ShowDemoWindow();
+    // 
+    
 
-    gui_new("sokol-app", {
+    gui_new("lazy-debug", {
         .pos = {10, 10},
-        .text = { 
-            sfmt("Backend: %s", backend), 
-            sfmt("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate),
-            sfmt("w: %d, h: %d, dpi_scale: %.1f", sapp_width(), sapp_height(), sapp_dpi_scale()),
-            sfmt("sapp_frame_duration: %.3f", sapp_frame_duration()),
+        .tabs = {
+            (GuiTab){
+                .name = "sokol-app",
+                .text = { 
+                    sfmt("Backend: %s", backend), 
+                    sfmt("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate),
+                    sfmt("w: %d, h: %d, dpi_scale: %.1f", sapp_width(), sapp_height(), sapp_dpi_scale()),
+                    sfmt("sapp_frame_duration: %.3f", sapp_frame_duration()),
+                },
+            },
+            (GuiTab){
+                .name = "sokol-gfx",
+                .text = {
+                    "TODO"
+                }
+            }
         },
+        
         .flags = ImGuiWindowFlags_NoCollapse
     });
 }
