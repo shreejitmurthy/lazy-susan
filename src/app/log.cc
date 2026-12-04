@@ -16,7 +16,7 @@ std::shared_ptr<spdlog::logger> fetch_logger(const char* name) {
 }
 
 void lazy_logger(const char* /* tag */, uint32_t log_level, uint32_t log_item, const char* message, uint32_t line_nr, const char* filename, void* user_data) {
-    auto& logger = *static_cast<spdlog::logger*>(user_data);
+    spdlog::logger& logger = *static_cast<spdlog::logger*>(user_data);
     
     static constexpr spdlog::level::level_enum levels[] = {
         spdlog::level::critical,  // panic
