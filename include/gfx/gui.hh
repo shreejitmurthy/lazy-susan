@@ -5,14 +5,22 @@
 #pragma once
 
 #include "imgui/imgui.h"
+#include "imgui/imgui_internal.h"
 #include "glm/glm.hpp"
 
 #include <vector>
+
+typedef struct GuiTab {
+    const char* name;
+    std::vector<const char*> text;
+} GuiTab;
 
 typedef struct GuiDesc {
     glm::vec2 pos;
     glm::vec2 size;
     std::vector<const char*> text;
+    std::vector<GuiTab> tabs;
+    int flags;
 } GuiDesc;
 
 void gui_new(const char* name, GuiDesc desc);
