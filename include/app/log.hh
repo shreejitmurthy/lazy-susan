@@ -15,3 +15,6 @@ enum LoggerType {
 
 void new_logger(const char* name, LoggerType type);
 std::shared_ptr<spdlog::logger> fetch_logger(const char* name);
+
+// Basically slog_func, but uses spdlog.
+void lazy_logger(const char* /* tag */, uint32_t log_level, uint32_t log_item, const char* message, uint32_t line_nr, const char* filename, void* user_data);

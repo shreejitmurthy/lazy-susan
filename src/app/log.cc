@@ -14,3 +14,21 @@ void new_logger(const char* name, LoggerType type) {
 std::shared_ptr<spdlog::logger> fetch_logger(const char* name) {
     return spdlog::get(name);
 }
+
+void lazy_logger(const char* /* tag */, uint32_t log_level, uint32_t log_item, const char* message, uint32_t line_nr, const char* filename, void* user_data) {
+    auto& logger = *static_cast<spdlog::logger*>(user_data);
+    
+    static constexpr spdlog::level::level_enum levels[] = {
+        spdlog::level::critical,  // panic
+        spdlog::level::err,       // error
+        spdlog::level::warn,      // warning
+        spdlog::level::info,      // info
+    };
+
+    logger.log(levels[log_level], "#{} {}:{} | {}", log_item, filename ? filename : "?", line_nr, message ? message : "(no message)");
+
+    if (log_level == 0) {
+        logger.flush();
+        std::abort();
+    }
+}
