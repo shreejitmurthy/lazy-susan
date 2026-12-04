@@ -16,7 +16,7 @@ static int load_and_check_font(const char* name, const char* path) {
     return font;
 }
 
-void init_text() {
+void text_init() {
     sfons_desc_t fons_desc{};
     fons_desc.width  = 1024;
     fons_desc.height = 1024;
@@ -51,11 +51,11 @@ void init_text() {
     }
 }
 
-bool precheck_text() {
+bool text_precheck() {
     return TextRenderer.fons || TextRenderer.font == FONS_INVALID;
 }
 
-void begin_text() {
+void text_begin() {
     TextRenderer.dpi_scale = sapp_dpi_scale();
 
     sgl_defaults();
@@ -66,7 +66,7 @@ void begin_text() {
     fonsClearState(TextRenderer.fons);
 }
 
-void draw_text(TextDraw desc) {
+void text_draw(TextDraw desc) {
     float x = desc.pos.x;
     float y = desc.pos.y;
     float size = desc.size;
@@ -86,11 +86,11 @@ void draw_text(TextDraw desc) {
     fonsDrawText(fons, x * dpi, y * dpi, text, NULL);
 }
 
-void flush_text() {
+void text_flush() {
     sfons_flush(TextRenderer.fons);
 }
 
-void cleanup_text() {
+void text_cleanup() {
     if (TextRenderer.fons) {
         sfons_destroy(TextRenderer.fons);
         TextRenderer.fons = NULL;

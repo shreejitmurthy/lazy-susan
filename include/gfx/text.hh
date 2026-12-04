@@ -40,9 +40,9 @@ typedef struct TextDraw {
     int font;
 } TextDraw;
 
-void init_text();
-bool precheck_text();
-void begin_text();
-void draw_text(TextDraw desc);
-void flush_text();
-void cleanup_text();
+void text_init();
+bool text_precheck();
+void text_begin();
+void text_draw(TextDraw desc);
+void text_flush();
+void text_cleanup();

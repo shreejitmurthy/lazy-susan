@@ -14,7 +14,5 @@ typedef struct Renderer {
 
 extern Renderer renderer;
 
-void init_renderer(sg_pass_action pa);
-void cleanup_renderer();
-
-void lazy_logger(const char* tag, uint32_t log_level, uint32_t log_item, const char* message, uint32_t line_nr, const char* filename, void* user_data);
+void renderer_init(sg_pass_action pa);
+void renderer_cleanup();

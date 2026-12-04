@@ -8,8 +8,8 @@
 
 Renderer renderer{};
 
-void init_renderer(sg_pass_action pa) {
-    new_logger("gfx", LOGTYPE_ERROR);
+void renderer_init(sg_pass_action pa) {
+    logger_new("gfx", LOGTYPE_ERROR);
     fetch_logger("gfx")->set_pattern("[%n] [%^%l%$] %v");
     
     sg_desc desc{};
@@ -27,7 +27,7 @@ void init_renderer(sg_pass_action pa) {
     renderer.pass_action = pa;
 }
 
-void cleanup_renderer() {
+void renderer_cleanup() {
     sgl_shutdown();
     sg_shutdown();
 }

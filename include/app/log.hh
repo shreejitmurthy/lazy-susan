@@ -13,7 +13,7 @@ enum LoggerType {
     LOGTYPE_ERROR
 };
 
-void new_logger(const char* name, LoggerType type);
+void logger_new(const char* name, LoggerType type);
 std::shared_ptr<spdlog::logger> fetch_logger(const char* name);
 
 // Basically slog_func, but uses spdlog.

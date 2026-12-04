@@ -11,6 +11,8 @@
 
 #include "app/input.hh"
 
+#include "app/log.hh"
+
 #include "shaders/triangle.glsl.h"
 #include "shaders/cube.glsl.h"
 

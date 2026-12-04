@@ -5,7 +5,7 @@
 #include "app/log.hh"
 #include "spdlog/sinks/stdout_color_sinks.h"
 
-void new_logger(const char* name, LoggerType type) {
+void logger_new(const char* name, LoggerType type) {
     std::shared_ptr<spdlog::logger> l;
     if (type == LOGTYPE_CONSOLE) l = spdlog::stdout_color_mt(name);
     else l = spdlog::stderr_color_mt(name);
