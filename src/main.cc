@@ -1,9 +1,12 @@
+#include "app/log.hh"
 #include "game/game.hh"
 
 sapp_desc sokol_main(int argc, char** argv) {
     // Suppress clang warning
     (void)argc;
     (void)argv;
+
+    new_logger("app", LOGTYPE_ERROR);
     
     sapp_desc desc{};
     desc.init_cb            = game_init;
@@ -16,7 +19,8 @@ sapp_desc sokol_main(int argc, char** argv) {
     desc.window_title       = "LAZY SUSAN";
     desc.depth_format       = SAPP_PIXELFORMAT_DEPTH;
     desc.icon.sokol_default = true;
-    desc.logger.func        = slog_func;
+    desc.logger.func        = lazy_logger;
+    desc.logger.user_data   = fetch_logger("app").get();
 
     return desc;
 }
