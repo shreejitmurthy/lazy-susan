@@ -16,6 +16,7 @@ project "lazysusan"
         
         "src/gfx/renderer.cc", 
         "src/gfx/text.cc", 
+        "src/gfx/gui.cc",
         
         "src/app/input.cc", 
         "src/app/log.cc",
