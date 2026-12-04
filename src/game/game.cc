@@ -9,6 +9,8 @@
 
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include "imgui/imgui.h"
+#include "imgui/imgui_internal.h"
 #include "shaders/cube.glsl.h"
 
 #include "gfx/gui.hh"
@@ -173,14 +175,33 @@ void _game_update() {
     const int height = sapp_height();
     simgui_new_frame({ width, height, dt, sapp_dpi_scale() });
 
-    gui_new("Epic Window", {
+    const char* backend;
+    switch (sg_query_backend()) {
+        case SG_BACKEND_METAL_MACOS:
+            backend = "Metal";
+            break;
+        case SG_BACKEND_GLES3 | SG_BACKEND_GLCORE:
+            backend = "OpenGL";
+            break;
+        case SG_BACKEND_D3D11:
+            backend = "D3D11";
+            break;
+        default:
+            backend = "Other";
+            break;
+    }
+
+    // ImGui::ShowDemoWindow();
+
+    gui_new("sokol-app", {
+        .pos = {10, 10},
         .text = { 
-            "Hello, world!", 
+            sfmt("Backend: %s", backend), 
             sfmt("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate),
             sfmt("w: %d, h: %d, dpi_scale: %.1f", sapp_width(), sapp_height(), sapp_dpi_scale()),
-            sfmt("sapp_frame_duration: %.6f", sapp_frame_duration()),
-            sfmt("sapp_frame_duration_unfiltered: %.6f", sapp_frame_duration_unfiltered()),
-        }
+            sfmt("sapp_frame_duration: %.3f", sapp_frame_duration()),
+        },
+        .flags = ImGuiWindowFlags_NoCollapse
     });
 }
 
