@@ -138,9 +138,18 @@ cube_vs_params_t compute_vsparams(float aspect) {
     return params;
 }
 
+static bool show_debug = false;
+
 void on_key(int k) {
-    if (k == SAPP_KEYCODE_ESCAPE) {
-        sapp_request_quit();
+    switch (k) {
+        case SAPP_KEYCODE_ESCAPE:
+            sapp_request_quit();
+            break;
+        case SAPP_KEYCODE_SLASH:
+            show_debug ^= 1;
+            break;
+        default:
+            break;
     }
 }
 
@@ -190,9 +199,6 @@ void _game_update() {
             backend = "Other";
             break;
     }
-
-    // ImGui::ShowDemoWindow();
-    // 
     
 
     gui_new("lazy-debug", {
@@ -204,7 +210,7 @@ void _game_update() {
                     sfmt("Backend: %s", backend), 
                     sfmt("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate),
                     sfmt("w: %d, h: %d, dpi_scale: %.1f", sapp_width(), sapp_height(), sapp_dpi_scale()),
-                    sfmt("sapp_frame_duration: %.3f", sapp_frame_duration()),
+                    sfmt("sapp_frame_duration: %.6f", sapp_frame_duration()),
                 },
             },
             (GuiTab){
@@ -215,7 +221,7 @@ void _game_update() {
             }
         },
         
-        .flags = ImGuiWindowFlags_NoCollapse
+        .flags = ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize
     });
 }
 
@@ -264,7 +270,7 @@ void _game_draw() {
 
     if (text_ready) sgl_draw();
 
-    simgui_draw();
+    if (show_debug) simgui_draw();
 
     sg_end_pass();
     sg_commit();
