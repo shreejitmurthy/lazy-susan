@@ -11,8 +11,10 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include "shaders/cube.glsl.h"
 
-#include "imgui/imgui.h"
+#include "gfx/gui.hh"
 #include "sokol/util/sokol_imgui.h"
+
+#include "app/util.hh"
 
 constexpr float vertices[] = {
     -1.0, -1.0, -1.0,   1.0, 0.0, 0.0, 1.0,
@@ -171,18 +173,15 @@ void _game_update() {
     const int height = sapp_height();
     simgui_new_frame({ width, height, dt, sapp_dpi_scale() });
 
-    float f;
-    ImGui::Begin("Epic Window");
-    ImGui::Text("Hello, world!");
-    ImGui::SliderFloat("float", &f, 0.0f, 1.0f);
-    ImGui::ColorEdit3("clear color", &renderer.pass_action.colors[0].clear_value.r);
-
-    ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
-    ImGui::Text("w: %d, h: %d, dpi_scale: %.1f", sapp_width(), sapp_height(), sapp_dpi_scale());
-
-    ImGui::Text("sapp_frame_duration: %.6f", sapp_frame_duration());
-    ImGui::Text("sapp_frame_duration_unfiltered: %.6f", sapp_frame_duration_unfiltered());
-    ImGui::End();
+    gui_new("Epic Window", {
+        .text = { 
+            "Hello, world!", 
+            sfmt("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate),
+            sfmt("w: %d, h: %d, dpi_scale: %.1f", sapp_width(), sapp_height(), sapp_dpi_scale()),
+            sfmt("sapp_frame_duration: %.6f", sapp_frame_duration()),
+            sfmt("sapp_frame_duration_unfiltered: %.6f", sapp_frame_duration_unfiltered()),
+        }
+    });
 }
 
 void _game_draw() {
