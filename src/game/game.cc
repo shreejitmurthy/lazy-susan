@@ -4,123 +4,227 @@
 
 #include "game/game.hh"
 
-void keys(int k) {
-    switch (k) {
-        case SAPP_KEYCODE_ESCAPE:
-            sapp_request_quit();
-        // default:
-            // TODO
-            // push_key_to_buffer(k);
+#include <cmath>
+#include <cstdio>
+
+#include <glm/ext/matrix_clip_space.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include "shaders/cube.glsl.h"
+
+constexpr float vertices[] = {
+    -1.0, -1.0, -1.0,   1.0, 0.0, 0.0, 1.0,
+     1.0, -1.0, -1.0,   1.0, 0.0, 0.0, 1.0,
+     1.0,  1.0, -1.0,   1.0, 0.0, 0.0, 1.0,
+    -1.0,  1.0, -1.0,   1.0, 0.0, 0.0, 1.0,
+
+    -1.0, -1.0,  1.0,   0.0, 1.0, 0.0, 1.0,
+     1.0, -1.0,  1.0,   0.0, 1.0, 0.0, 1.0,
+     1.0,  1.0,  1.0,   0.0, 1.0, 0.0, 1.0,
+    -1.0,  1.0,  1.0,   0.0, 1.0, 0.0, 1.0,
+
+    -1.0, -1.0, -1.0,   0.0, 0.0, 1.0, 1.0,
+    -1.0,  1.0, -1.0,   0.0, 0.0, 1.0, 1.0,
+    -1.0,  1.0,  1.0,   0.0, 0.0, 1.0, 1.0,
+    -1.0, -1.0,  1.0,   0.0, 0.0, 1.0, 1.0,
+
+     1.0, -1.0, -1.0,   1.0, 0.5, 0.0, 1.0,
+     1.0,  1.0, -1.0,   1.0, 0.5, 0.0, 1.0,
+     1.0,  1.0,  1.0,   1.0, 0.5, 0.0, 1.0,
+     1.0, -1.0,  1.0,   1.0, 0.5, 0.0, 1.0,
+
+    -1.0, -1.0, -1.0,   0.0, 0.5, 1.0, 1.0,
+    -1.0, -1.0,  1.0,   0.0, 0.5, 1.0, 1.0,
+     1.0, -1.0,  1.0,   0.0, 0.5, 1.0, 1.0,
+     1.0, -1.0, -1.0,   0.0, 0.5, 1.0, 1.0,
+
+    -1.0,  1.0, -1.0,   1.0, 0.0, 0.5, 1.0,
+    -1.0,  1.0,  1.0,   1.0, 0.0, 0.5, 1.0,
+     1.0,  1.0,  1.0,   1.0, 0.0, 0.5, 1.0,
+     1.0,  1.0, -1.0,   1.0, 0.0, 0.5, 1.0
+};
+
+constexpr uint16_t indices[] = {
+     0,  1,  2,    0,  2,  3,
+     6,  5,  4,    7,  6,  4,
+     8,  9, 10,    8, 10, 11,
+    14, 13, 12,   15, 14, 12,
+    16, 17, 18,   16, 18, 19,
+    22, 21, 20,   23, 22, 20
+};
+
+constexpr int index_count = static_cast<int>(sizeof(indices) / sizeof(indices[0]));
+
+struct Cube {
+    sg_buffer buffer{};
+    sg_shader shader{};
+    sg_pipeline pip{};
+    sg_bindings bind{};
+    cube_vs_params_t params{};
+    float rotation_x = 0.0f;
+    float rotation_y = 0.0f;
+};
+
+Cube cube{};
+
+void init_cube() {
+    sg_buffer_desc desc{};
+    desc.size = sizeof(vertices) + sizeof(indices);
+    desc.usage.vertex_buffer = true;
+    desc.usage.index_buffer = true;
+    desc.usage.write_unsealed = true;
+    desc.label = "cube-vertices-and-indices";
+    cube.buffer = sg_make_buffer(&desc);
+
+    sg_write_buffer_desc write{};
+    write.dst.buffer = cube.buffer;
+    write.src.data = SG_RANGE(vertices);
+    sg_write_buffer_unsealed(&write);
+
+    write.dst.offset = sizeof(vertices);
+    write.src.data = SG_RANGE(indices);
+    sg_write_buffer_unsealed(&write);
+    sg_seal_buffer(cube.buffer);
+
+    cube.bind.vertex_buffers[0] = cube.buffer;
+    cube.bind.index_buffer = cube.buffer;
+    cube.bind.index_buffer_offset = static_cast<int>(sizeof(vertices));
+
+    cube.shader = sg_make_shader(cube_main_shader_desc(sg_query_backend()));
+
+    sg_pipeline_desc pip{};
+    pip.shader = cube.shader;
+    pip.layout.attrs[ATTR_cube_main_position].format = SG_VERTEXFORMAT_FLOAT3;
+    pip.layout.attrs[ATTR_cube_main_color0].format = SG_VERTEXFORMAT_FLOAT4;
+    pip.index_type = SG_INDEXTYPE_UINT16;
+    pip.cull_mode = SG_CULLMODE_BACK;
+    pip.depth.write_enabled = true;
+    pip.depth.compare = SG_COMPAREFUNC_LESS_EQUAL;
+    pip.label = "cube-pipeline";
+    cube.pip = sg_make_pipeline(&pip);
+}
+
+cube_vs_params_t compute_vsparams(float aspect) {
+    const glm::mat4 rotate_x = glm::rotate(
+        glm::mat4(1.0f),
+        glm::radians(cube.rotation_x),
+        glm::vec3(1.0f, 0.0f, 0.0f)
+    );
+    const glm::mat4 rotate_y = glm::rotate(
+        glm::mat4(1.0f),
+        glm::radians(cube.rotation_y),
+        glm::vec3(0.0f, 1.0f, 0.0f)
+    );
+    const glm::mat4 model = rotate_x * rotate_y;
+
+    const glm::mat4 view = glm::lookAtRH(
+        glm::vec3(0.0f, 1.5f, 4.0f),
+        glm::vec3(0.0f),
+        glm::vec3(0.0f, 1.0f, 0.0f)
+    );
+
+    const glm::mat4 projection = glm::perspectiveRH_ZO(
+        glm::radians(60.0f), aspect, 0.1f, 100.0f
+    );
+
+    cube_vs_params_t params{};
+    params.mvp = projection * view * model;
+    return params;
+}
+
+void on_key(int k) {
+    if (k == SAPP_KEYCODE_ESCAPE) {
+        sapp_request_quit();
     }
 }
 
 void game_init() {
-    init_renderer((sg_pass_action){
-        .colors[0].load_action = SG_LOADACTION_CLEAR,
-        .colors[0].clear_value = { 0.2f, 0.3f, 0.3f, 1.0f }
-    });
+    sg_pass_action action{};
+    action.colors[0].load_action = SG_LOADACTION_CLEAR;
+    action.colors[0].clear_value = {0.2f, 0.3f, 0.3f, 1.0f};
+    action.depth.load_action = SG_LOADACTION_CLEAR;
+    action.depth.clear_value = 1.0f;
+    init_renderer(action);
 
-    // zero the z
-    float vertices[] = {
-        // positions          // colors
-         0.0f,  0.5f, 0.0f,   1.0f, 0.0f, 0.0f, 1.0f,
-         0.5f, -0.5f, 0.0f,   0.0f, 1.0f, 0.0f, 1.0f,
-        -0.5f, -0.5f, 0.0f,   0.0f, 0.0f, 1.0f, 1.0f
-    };
-
-    sg_buffer_desc buf_desc{};
-    buf_desc.data = SG_RANGE(vertices);
-    buf_desc.label = "vertex-buffer";
-    state.bind.vertex_buffers[0] = sg_make_buffer(&buf_desc);
-
-    sg_shader shd = sg_make_shader(triangle_main_shader_desc(sg_query_backend()));
-
-    sg_pipeline_desc pip_desc{};
-    pip_desc.shader = shd,
-    pip_desc.layout.attrs[ATTR_triangle_main_position].format = SG_VERTEXFORMAT_FLOAT3;
-    pip_desc.layout.attrs[ATTR_triangle_main_color0].format = SG_VERTEXFORMAT_FLOAT4;
-    pip_desc.label = "triangle-pipeline";
-
-    state.pip = sg_make_pipeline(&pip_desc);
-
-    state.params.mvp = glm::mat4(1.f);
+    if (sg_query_features().separate_buffer_types)
+        std::fputs("This backend requires separate vertex and index buffers.\n", stderr);
+    else init_cube();
 
     init_text();
 }
 
 void _game_update() {
-    if (!precheck_text()) {
-        return;
-    }
+    if (!cube.pip.id) return;
 
-    static float yaw = 0.0f;
-    
-    // const float dt = static_cast<float>(sapp_frame_duration());
-    
-    const float aspect = sapp_widthf() / sapp_heightf();
-    
-    const glm::vec3 camera_pos(0.0f, 0.0f, 3.0f);
-    
-    const glm::vec3 camera_front(
-        std::sin(yaw),
-        0.0f,
-        -std::cos(yaw)
-    );
-    
-    const glm::mat4 model = glm::mat4(1.0f);
-    
-    const glm::mat4 view = glm::lookAt(
-        camera_pos,
-        camera_pos + camera_front,
-        glm::vec3(0.0f, 1.0f, 0.0f)
-    );
-    
-    const glm::mat4 projection = glm::perspectiveRH_ZO(
-        glm::radians(60.0f),
-        aspect,
-        0.1f,
-        100.0f
-    );
-    
-    state.params.mvp = projection * view * model;
+    const float dt = static_cast<float>(sapp_frame_duration());
+    cube.rotation_x = std::fmod(cube.rotation_x + 60.0f * dt, 360.0f);
+    cube.rotation_y = std::fmod(cube.rotation_y + 120.0f * dt, 360.0f);
+    cube.params = compute_vsparams(sapp_widthf() / sapp_heightf());
 }
 
 void _game_draw() {
-    begin_text();
+    const bool text_ready = precheck_text();
+    if (text_ready) {
+        begin_text();
 
-    draw_text((TextDraw){
-        {450, 80}, 
-        32.0f,
-        tcol(255, 255, 255),
-        "this si epic cod",
-        FONT_BOLDPIXELS
-    });
+        if (cube.pip.id) {
+            draw_text(TextDraw{
+                {450, 80},
+                32.0f,
+                tcol(255, 255, 255),
+                "this si epic cod",
+                FONT_BOLDPIXELS
+            });
+        } else {
+            draw_text(TextDraw{
+                {16, 40},
+                20.0f,
+                tcol(255, 255, 255),
+                "Combined buffers unavailable",
+                FONT_BOLDPIXELS
+            });
+        }
 
-    flush_text();
+        flush_text();
+    }
 
-    sg_begin_pass((sg_pass){ .action = renderer.pass_action, .swapchain = sglue_swapchain() });
+    sg_pass pass{};
+    pass.action = renderer.pass_action;
+    pass.swapchain = sglue_swapchain();
+    sg_begin_pass(&pass);
 
-    sg_apply_pipeline(state.pip);
-    sg_apply_bindings(&state.bind);
-    sg_apply_uniforms(UB_triangle_params, SG_RANGE(state.params));
-    sg_draw(0, 3, 1);
+    if (cube.pip.id) {
+        sg_apply_pipeline(cube.pip);
+        sg_apply_bindings(&cube.bind);
+        sg_apply_uniforms(UB_cube_vs_params, SG_RANGE(cube.params));
+        sg_draw(0, index_count, 1);
+    }
 
-    sgl_draw();
+    if (text_ready) sgl_draw();
 
     sg_end_pass();
     sg_commit();
 }
 
 void game_frame() {
+    if (sapp_width() <= 0 || sapp_height() <= 0) return;
+
     _game_update();
     _game_draw();
 }
 
 void game_cleanup() {
     cleanup_text();
+
+    if (cube.buffer.id) {
+        sg_destroy_pipeline(cube.pip);
+        sg_destroy_shader(cube.shader);
+        sg_destroy_buffer(cube.buffer);
+    }
+
+    cube = Cube{};
     cleanup_renderer();
 }
 
-void game_event(const sapp_event *e) {
-    poll_keyboard(e, &keys);
+void game_event(const sapp_event* e) {
+    poll_keyboard(e, &on_key);
 }

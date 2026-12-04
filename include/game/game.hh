@@ -12,12 +12,16 @@
 #include "app/input.hh"
 
 #include "shaders/triangle.glsl.h"
+#include "shaders/cube.glsl.h"
 
 struct {
+    float rx, ry;
     sg_pipeline pip;
     sg_bindings bind;
     triangle_params_t params;
 } state;
+
+cube_vs_params_t compute_vsparams();
 
 void keys(int k);
 
