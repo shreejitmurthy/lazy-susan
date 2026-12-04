@@ -14,7 +14,7 @@ sapp_desc sokol_main(int argc, char** argv) {
     desc.height             = 600;
     desc.high_dpi           = true;
     desc.window_title       = "LAZY SUSAN";
-    desc.depth_format       = SAPP_PIXELFORMAT_NONE;
+    desc.depth_format       = SAPP_PIXELFORMAT_DEPTH;
     desc.icon.sokol_default = true;
     desc.logger.func        = slog_func;
 

@@ -13,7 +13,7 @@ void init_renderer(sg_pass_action pa) {
     sg_setup(desc);
 
     sgl_desc_t sgl_desc{};
-    sgl_desc.depth_format = SG_PIXELFORMAT_NONE;
+    sgl_desc.depth_format = SG_PIXELFORMAT_DEPTH;
     sgl_desc.logger.func  = slog_func;
     sgl_setup(sgl_desc);
 
