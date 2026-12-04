@@ -146,13 +146,13 @@ void game_init() {
     action.colors[0].clear_value = {0.2f, 0.3f, 0.3f, 1.0f};
     action.depth.load_action = SG_LOADACTION_CLEAR;
     action.depth.clear_value = 1.0f;
-    init_renderer(action);
+    renderer_init(action);
 
     if (sg_query_features().separate_buffer_types)
         std::fputs("This backend requires separate vertex and index buffers.\n", stderr);
     else init_cube();
 
-    init_text();
+    text_init();
 
     simgui_desc_t simgui_desc = { };
     simgui_desc.logger.func = lazy_logger;
@@ -172,6 +172,7 @@ void _game_update() {
     simgui_new_frame({ width, height, dt, sapp_dpi_scale() });
 
     float f;
+    ImGui::Begin("Epic Window");
     ImGui::Text("Hello, world!");
     ImGui::SliderFloat("float", &f, 0.0f, 1.0f);
     ImGui::ColorEdit3("clear color", &renderer.pass_action.colors[0].clear_value.r);
@@ -181,15 +182,16 @@ void _game_update() {
 
     ImGui::Text("sapp_frame_duration: %.6f", sapp_frame_duration());
     ImGui::Text("sapp_frame_duration_unfiltered: %.6f", sapp_frame_duration_unfiltered());
+    ImGui::End();
 }
 
 void _game_draw() {
-    const bool text_ready = precheck_text();
+    const bool text_ready = text_precheck();
     if (text_ready) {
-        begin_text();
+        text_begin();
 
         if (cube.pip.id) {
-            draw_text(TextDraw{
+            text_draw(TextDraw{
                 {450, 80},
                 32.0f,
                 tcol(255, 255, 255),
@@ -197,7 +199,7 @@ void _game_draw() {
                 FONT_BOLDPIXELS
             });
         } else {
-            draw_text(TextDraw{
+            text_draw(TextDraw{
                 {16, 40},
                 20.0f,
                 tcol(255, 255, 255),
@@ -206,7 +208,7 @@ void _game_draw() {
             });
         }
 
-        flush_text();
+        text_flush();
     }
 
     // the sokol_gfx draw pass, NOTE: simgui_flush() should be called after the
@@ -242,7 +244,7 @@ void game_frame() {
 }
 
 void game_cleanup() {
-    cleanup_text();
+    text_cleanup();
 
     if (cube.buffer.id) {
         sg_destroy_pipeline(cube.pip);
@@ -251,7 +253,7 @@ void game_cleanup() {
     }
 
     cube = Cube{};
-    cleanup_renderer();
+    renderer_cleanup();
 }
 
 void game_event(const sapp_event* e) {

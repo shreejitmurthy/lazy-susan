@@ -6,7 +6,7 @@ sapp_desc sokol_main(int argc, char** argv) {
     (void)argc;
     (void)argv;
 
-    new_logger("app", LOGTYPE_ERROR);
+    logger_new("app", LOGTYPE_ERROR);
     
     sapp_desc desc{};
     desc.init_cb            = game_init;
