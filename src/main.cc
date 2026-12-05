@@ -13,8 +13,8 @@ sapp_desc sokol_main(int argc, char** argv) {
     desc.frame_cb           = game_frame;
     desc.cleanup_cb         = game_cleanup;
     desc.event_cb           = game_event;
-    desc.width              = 800;
-    desc.height             = 600;
+    desc.width              = 1280;
+    desc.height             = 720;
     desc.high_dpi           = true;
     desc.window_title       = "LAZY SUSAN";
     desc.depth_format       = SAPP_PIXELFORMAT_DEPTH;

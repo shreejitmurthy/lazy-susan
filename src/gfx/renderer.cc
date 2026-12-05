@@ -18,6 +18,8 @@ void renderer_init(sg_pass_action pa) {
     desc.logger.user_data = fetch_logger("gfx").get();
     sg_setup(desc);
 
+    sg_enable_stats();
+
     sgl_desc_t sgl_desc{};
     sgl_desc.depth_format = SG_PIXELFORMAT_DEPTH;
     sgl_desc.logger.func  = lazy_logger;
