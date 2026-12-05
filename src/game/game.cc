@@ -167,6 +167,7 @@ void game_init() {
 
     text_init();
 
+
     simgui_desc_t simgui_desc = { };
     simgui_desc.logger.func = lazy_logger;
     simgui_setup(&simgui_desc);
@@ -199,7 +200,11 @@ void _game_update() {
             backend = "Other";
             break;
     }
-    
+
+    sg_frame_stats s = sg_query_stats().prev_frame;
+    const uint32_t draws = s.num_draw + s.num_draw_ex;
+    const uint32_t copies = s.num_copy_buffer_to_buffer + s.num_copy_buffer_to_image + s.num_copy_image_to_image;
+    const uint64_t copy_bytes = (uint64_t)s.size_copy_buffer_to_buffer + s.size_copy_buffer_to_image + s.size_copy_image_to_image;
 
     gui_new("lazy-debug", {
         .pos = {10, 10},
@@ -216,12 +221,18 @@ void _game_update() {
             (GuiTab){
                 .name = "sokol-gfx",
                 .text = {
-                    "TODO"
+                    sfmt("Passes:     %u", s.num_passes),
+                    sfmt("Draws:      %u", draws),
+                    sfmt("Dispatches: %u", s.num_dispatch),
+                    sfmt("Pipelines:  %u", s.num_apply_pipeline),
+                    sfmt("Bindings:   %u", s.num_apply_bindings),
+                    sfmt("Uniforms:   %u (%.1f KiB)", s.num_apply_uniforms, s.size_apply_uniforms / 1024.f),
+                    sfmt("Copies:     %u (%.1f KiB)", copies, copy_bytes / 1024.f)
                 }
             }
         },
         
-        .flags = ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize
+        .flags = ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_AlwaysAutoResize
     });
 }
 
@@ -247,6 +258,14 @@ void _game_draw() {
                 FONT_BOLDPIXELS
             });
         }
+
+        text_draw(TextDraw{
+            {500, 500},
+            32.0f,
+            tcol(255, 255, 255),
+            "Hello, World!",
+            FONT_SILVER
+        });
 
         text_flush();
     }
