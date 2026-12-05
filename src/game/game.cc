@@ -6,6 +6,8 @@
 
 #include <cmath>
 #include <cstdio>
+#include <chrono>
+#include <ctime>
 
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -138,6 +140,18 @@ cube_vs_params_t compute_vsparams(float aspect) {
     return params;
 }
 
+static const char* fetch_time() {
+    auto now = std::chrono::system_clock::now();
+    std::time_t now_c = std::chrono::system_clock::to_time_t(now);
+
+    // Use Windows `localtime_s` or Unix `localtime_r` in multithreaded
+    std::tm* local_tm = std::localtime(&now_c);
+
+    char buffer[80];
+    std::strftime(buffer, sizeof(buffer), "%d-%m-%Y_%H:%M:%S", local_tm);
+    return buffer;
+}
+
 static bool show_debug = false;
 
 void on_key(int k) {
@@ -217,6 +231,8 @@ void _game_update() {
                     sfmt("w: %d, h: %d, dpi_scale: %.1f", sapp_width(), sapp_height(), sapp_dpi_scale()),
                     sfmt("sapp_frame_duration: %.6f", sapp_frame_duration()),
                 },
+                .dump = true,
+                .dump_desc = { .path = sfmt(".lazysusan/dumps/gui/app_%s.txt", fetch_time()) },
             },
             (GuiTab){
                 .name = "sokol-gfx",
@@ -228,7 +244,9 @@ void _game_update() {
                     sfmt("Bindings:   %u", s.num_apply_bindings),
                     sfmt("Uniforms:   %u (%.1f KiB)", s.num_apply_uniforms, s.size_apply_uniforms / 1024.f),
                     sfmt("Copies:     %u (%.1f KiB)", copies, copy_bytes / 1024.f)
-                }
+                },
+                .dump = true,
+                .dump_desc = { .path = sfmt(".lazysusan/dumps/gui/gfx_%s.txt", fetch_time()) },
             }
         },
         
@@ -242,7 +260,7 @@ void _game_draw() {
         text_begin();
 
         if (cube.pip.id) {
-            text_draw(TextDraw{
+            text_draw((TextDraw){
                 {450, 80},
                 32.0f,
                 tcol(255, 255, 255),
@@ -250,7 +268,7 @@ void _game_draw() {
                 FONT_BOLDPIXELS
             });
         } else {
-            text_draw(TextDraw{
+            text_draw((TextDraw){
                 {16, 40},
                 20.0f,
                 tcol(255, 255, 255),
@@ -259,7 +277,7 @@ void _game_draw() {
             });
         }
 
-        text_draw(TextDraw{
+        text_draw((TextDraw){
             {500, 500},
             32.0f,
             tcol(255, 255, 255),
