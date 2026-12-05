@@ -11,14 +11,14 @@
 #include <vector>
 
 typedef struct GuiLog {
-    const char* path;
+    const char* path = nullptr;
     int open_depth = -1;
 } GuiLog;
 
 typedef struct GuiTab {
     const char* name;
     std::vector<const char*> text;
-    bool dump;
+    bool dump = false;
     GuiLog dump_desc;
 } GuiTab;
 
@@ -27,9 +27,9 @@ typedef struct GuiDesc {
     glm::vec2 size;
     std::vector<const char*> text;
     std::vector<GuiTab> tabs;
-    int flags;
     bool dump;
     GuiLog dump_desc;
+    int flags;
 } GuiDesc;
 
 void gui_new(const char* name, GuiDesc desc);

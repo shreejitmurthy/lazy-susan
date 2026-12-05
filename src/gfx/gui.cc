@@ -24,15 +24,28 @@ void gui_new(const char* name, GuiDesc desc) {
     if (!check_zero(desc.size)) ImGui::SetNextWindowSize(ImVec2(desc.pos.x, desc.pos.y), ImGuiCond_FirstUseEver);
     ImGui::Begin(name);
     loop_text(desc.text);
-    if (desc.tabs.size() != 0) {
-        ImGui::BeginTabBar("TabBarTODOUnique", ImGuiTabBarFlags_None);
-        for (auto& t : desc.tabs) {
-            if (ImGui::BeginTabItem(t.name)) {
-                loop_text(t.text);
-                ImGui::EndTabItem();
+
+    if (!desc.tabs.empty() && ImGui::BeginTabBar("TabBarTODOUnique")) {
+        for (const GuiTab& tab : desc.tabs) {
+            if (!ImGui::BeginTabItem(tab.name)) continue;
+    
+            bool dump_now = false;
+            if (tab.dump) {
+                const char* path = tab.dump_desc.path;
+                if (path && path[0] != '\0') dump_now = ImGui::Button("Dump to file");
+                else ImGui::TextDisabled("No dump path configured.");
             }
+    
+            if (dump_now) ImGui::LogToFile(tab.dump_desc.open_depth, tab.dump_desc.path);
+    
+            loop_text(tab.text);
+    
+            if (dump_now) ImGui::LogFinish();
+    
+            ImGui::EndTabItem();
         }
         ImGui::EndTabBar();
     }
+    
     ImGui::End();
 }
